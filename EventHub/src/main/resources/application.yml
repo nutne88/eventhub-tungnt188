@@ -1,0 +1,63 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: eventhub
+
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./data/eventhub;AUTO_SERVER=TRUE}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+
+  h2:
+    console:
+      enabled: ${H2_CONSOLE_ENABLED:false}
+
+eventhub:
+  jwt:
+    secret: ${JWT_SECRET:change-this-development-only-secret-value-please-32bytes+}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+    issuer: ${JWT_ISSUER:eventhub-api}
+  pagination:
+    default-page-size: 20
+    max-page-size: 100
+  admin-bootstrap:
+    enabled: ${ADMIN_BOOTSTRAP_ENABLED:true}
+    email: ${ADMIN_EMAIL:admin@eventhub.local}
+    password: ${ADMIN_PASSWORD:ChangeMe123!}
+    full-name: ${ADMIN_FULL_NAME:EventHub Administrator}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: EventHub
+    description: Campus Event Registration API
+    version: 1.0.0
+
+logging:
+  level:
+    root: INFO
+    com.eventhub: INFO
