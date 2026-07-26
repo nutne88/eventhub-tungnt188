@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:eventhub-test;DB_CLOSE_DELAY=-1;MODE=LEGACY
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+
+eventhub:
+  jwt:
+    secret: test-only-signing-secret-value-not-for-production-use-32bytes+
+    expiration-minutes: 15
+    issuer: eventhub-api-test
+  admin-bootstrap:
+    enabled: false
+
+logging:
+  level:
+    root: WARN
+    com.eventhub: INFO

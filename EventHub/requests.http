@@ -1,0 +1,153 @@
+### EventHub — example requests (IntelliJ HTTP Client / manually adaptable to curl)
+@baseUrl = http://localhost:8080
+
+### 1. Register a participant account
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Nguyen Thanh",
+  "email": "thanh@example.com",
+  "password": "SecurePass123"
+}
+
+### 2. Login (participant)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "thanh@example.com",
+  "password": "SecurePass123"
+}
+
+> {% client.global.set("participantToken", response.body.accessToken); %}
+
+### 3. Login (seeded admin — see ADMIN_EMAIL / ADMIN_PASSWORD)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@eventhub.local",
+  "password": "ChangeMe123!"
+}
+
+> {% client.global.set("adminToken", response.body.accessToken); %}
+
+### 4. Create an event (EVENT_ADMIN)
+POST {{baseUrl}}/api/events
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Spring Boot Career Fair",
+  "description": "Meet local tech employers",
+  "location": "Main Hall",
+  "startAt": "2027-03-01T09:00:00Z",
+  "capacity": 100
+}
+
+> {% client.global.set("eventId", response.body.id); %}
+
+### 5. Open the event so it can accept registrations (EVENT_ADMIN)
+PUT {{baseUrl}}/api/events/{{eventId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Spring Boot Career Fair",
+  "description": "Meet local tech employers",
+  "location": "Main Hall",
+  "startAt": "2027-03-01T09:00:00Z",
+  "capacity": 100,
+  "status": "OPEN"
+}
+
+### 6. Get event detail (public)
+GET {{baseUrl}}/api/events/{{eventId}}
+
+### 7. Search/list events (public, paginated)
+GET {{baseUrl}}/api/events?keyword=career&status=OPEN&page=0&size=20
+
+### 8. Cancel an event (EVENT_ADMIN)
+# POST {{baseUrl}}/api/events/{{eventId}}/cancellations
+# Authorization: Bearer {{adminToken}}
+
+### 9. Create a bare participant record (EVENT_ADMIN)
+POST {{baseUrl}}/api/participants
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Le Van B",
+  "email": "leb@example.com"
+}
+
+### 10. List participants (EVENT_ADMIN, paginated)
+GET {{baseUrl}}/api/participants?page=0&size=20
+Authorization: Bearer {{adminToken}}
+
+### 11. Get participant by id (EVENT_ADMIN)
+GET {{baseUrl}}/api/participants/1
+Authorization: Bearer {{adminToken}}
+
+### 12. Register for an event (PARTICIPANT, self)
+POST {{baseUrl}}/api/events/{{eventId}}/registrations
+Authorization: Bearer {{participantToken}}
+
+> {% client.global.set("registrationId", response.body.id); %}
+
+### 13. List registrations for an event (EVENT_ADMIN, paginated)
+GET {{baseUrl}}/api/events/{{eventId}}/registrations?page=0&size=20
+Authorization: Bearer {{adminToken}}
+
+### 14. Cancel a registration (PARTICIPANT, own only)
+DELETE {{baseUrl}}/api/events/{{eventId}}/registrations/{{registrationId}}
+Authorization: Bearer {{participantToken}}
+
+### 15. Actuator health (public)
+GET {{baseUrl}}/actuator/health
+
+### 16. Actuator info (EVENT_ADMIN)
+GET {{baseUrl}}/actuator/info
+Authorization: Bearer {{adminToken}}
+
+### 17. Actuator metrics list (EVENT_ADMIN)
+GET {{baseUrl}}/actuator/metrics
+Authorization: Bearer {{adminToken}}
+
+### 18. Actuator metric detail (EVENT_ADMIN)
+GET {{baseUrl}}/actuator/metrics/jvm.memory.used
+Authorization: Bearer {{adminToken}}
+
+### --- Error contract examples ---
+
+### 19. 401 — protected endpoint without a token
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{}
+
+### 20. 403 — participant calling an admin-only operation
+POST {{baseUrl}}/api/events
+Authorization: Bearer {{participantToken}}
+Content-Type: application/json
+
+{
+  "title": "x", "description": "x", "location": "x", "startAt": "2027-01-01T00:00:00Z", "capacity": 1
+}
+
+### 21. 400 — validation failure (blank title)
+POST {{baseUrl}}/api/events
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "",
+  "description": "desc",
+  "location": "Hall",
+  "startAt": "2027-01-01T00:00:00Z",
+  "capacity": 10
+}
+
+### 22. 404 — event not found
+GET {{baseUrl}}/api/events/999999
